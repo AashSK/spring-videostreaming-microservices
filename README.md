@@ -13,6 +13,48 @@ The project contains several independent services that work together to provide 
 - service-registry: registers all services with Eureka and enables service discovery
 - Config: shared configuration properties for the services
 
+## Architecture
+
+```mermaid
+architecture-beta
+
+    group client(cloud)[Client]
+        service browser(internet)[Browser] in client
+        service webapp(server)[Web App] in client
+
+    group gateway(cloud)[API Gateway]
+        service api_gateway(server)[API Gateway] in gateway
+
+    group infrastructure(cloud)[Infrastructure]
+        service registry(server)[Service Registry] in infrastructure
+        service config(server)[Config Server] in infrastructure
+
+    group services(cloud)[Spring Boot Microservices]
+        service catalog(server)[Movie Catalog Service] in services
+        service streaming(server)[Movie Streaming Service] in services
+
+    group storage(cloud)[Storage]
+        service videos(disk)[Movie Video Files] in storage
+        service catalog_db(database)[Movie Catalog Database] in storage
+
+    api_gateway:R --> L:catalog
+    api_gateway:R --> L:streaming
+    api_gateway:B --> T:registry
+
+    browser:R --> L:webapp
+    webapp:R --> L:api_gateway
+
+    catalog:B --> T:registry
+    streaming:B --> T:registry
+
+    config:R --> L:api_gateway
+    config:R --> L:catalog
+    config:R --> L:streaming
+
+    catalog:B --> T:catalog_db
+    streaming:B --> T:videos
+```
+
 ## Technologies
 
 - Java 21
